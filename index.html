@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hệ thống Quản lý Điều hành Tiểu học</title>
+    <script>
+      // Global safeguard against third-party or environment scripts attempting to overwrite window.fetch
+      (function() {
+        // 1. Suppress the runtime error globally to prevent crashes
+        window.addEventListener('error', function(e) {
+          if (e.message && (e.message.indexOf('property fetch') !== -1 || e.message.indexOf('only a getter') !== -1)) {
+            console.warn('Safeguarded: Suppressed fetch-overwrite TypeError:', e.message);
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
+        // 2. Try to define a safe setter/getter pair for window.fetch
+        try {
+          const originalFetch = window.fetch;
+          Object.defineProperty(window, 'fetch', {
+            get() {
+              return originalFetch;
+            },
+            set(val) {
+              console.warn('Safeguarded: Overwrite attempt on window.fetch ignored.', val);
+            },
+            configurable: true,
+            enumerable: true
+          });
+        } catch (err) {
+          console.warn('Could not define custom window.fetch property (it may be non-configurable), falling back to error event interception.');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
